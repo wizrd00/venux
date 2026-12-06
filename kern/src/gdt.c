@@ -19,14 +19,14 @@ gdt_modify_entry(uint64_t *gdt, const struct gdt_entry_conf *conf,
 	if (RET_ERROR(ret))
 		return ret;
 	uint8_t *ent = (uint8_t *)(gdt + index);
-	ent[0] = (uint8_t)(conf->limit & 0xffU);
-	ent[1] = (uint8_t)((conf->limit >> 8) & 0xffU);
-	ent[2] = (uint8_t)(conf->base & 0xffU);
-	ent[3] = (uint8_t)((conf->base >> 8) & 0xffU);
-	ent[4] = (uint8_t)((conf->base >> 16) & 0xffU);
+	ent[0] = conf->limit & 0xffU;
+	ent[1] = (conf->limit >> 8) & 0xffU;
+	ent[2] = conf->base & 0xffU;
+	ent[3] = (conf->base >> 8) & 0xffU;
+	ent[4] = (conf->base >> 16) & 0xffU;
 	ent[5] = conf->access;
-	ent[6] = (conf->flags << 4) | (uint8_t)(conf->limit >> 16);
-	ent[7] = (uint8_t)(conf->base >> 24);
+	ent[6] = (conf->flags << 4) | (conf->limit >> 16);
+	ent[7] = conf->base >> 24;
 	return ret;
 }
 
@@ -39,18 +39,18 @@ gdt_modify_system_entry(uint64_t *gdt, const struct gdt_entry_conf *conf,
 	if (RET_ERROR(ret))
 		return ret;
 	uint8_t *ent = (uint8_t *)(gdt + index);
-	ent[0] = (uint8_t)(conf->limit & 0xffU);
-	ent[1] = (uint8_t)((conf->limit >> 8) & 0xffU);
-	ent[2] = (uint8_t)(conf->base & 0xffU);
-	ent[3] = (uint8_t)((conf->base >> 8) & 0xffU);
-	ent[4] = (uint8_t)((conf->base >> 16) & 0xffU);
+	ent[0] = conf->limit & 0xffU;
+	ent[1] = (conf->limit >> 8) & 0xffU;
+	ent[2] = conf->base & 0xffU;
+	ent[3] = (conf->base >> 8) & 0xffU;
+	ent[4] = (conf->base >> 16) & 0xffU;
 	ent[5] = conf->access;
-	ent[6] = (conf->flags << 4) | (uint8_t)(conf->limit >> 16);
-	ent[7] = (uint8_t)(conf->base >> 24);
-	ent[8] = (uint8_t)((conf->base >> 32) & 0xffU);
-	ent[9] = (uint8_t)((conf->base >> 40) & 0xffU);
-	ent[10] = (uint8_t)((conf->base >> 48) & 0xffU);
-	ent[11] = (uint8_t)(conf->base >> 56);
-	ent[12] = ent[13] = ent[14] = ent[15] = (uint8_t)0;
+	ent[6] = (conf->flags << 4) | (conf->limit >> 16);
+	ent[7] = (conf->base >> 24);
+	ent[8] = (conf->base >> 32) & 0xffU;
+	ent[9] = (conf->base >> 40) & 0xffU;
+	ent[10] = (conf->base >> 48) & 0xffU;
+	ent[11] = conf->base >> 56;
+	ent[12] = ent[13] = ent[14] = ent[15] = 0;
 	return ret;
 }

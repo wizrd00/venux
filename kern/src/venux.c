@@ -118,20 +118,20 @@ static void
 kern_init_tss(void)
 {
 	int ret = 0;
-	tss_modify_ptr_entry(tss, (uint64_t)0, TSS_RSP0_INDEX);
-	tss_modify_ptr_entry(tss, (uint64_t)0, TSS_RSP1_INDEX);
-	tss_modify_ptr_entry(tss, (uint64_t)0, TSS_RSP2_INDEX);
-	tss_modify_ptr_entry(tss, (uint64_t)kern_ist1_vaddr + kern_ist1_size,
+	tss_modify_ptr_entry(tss, 0, TSS_RSP0_INDEX);
+	tss_modify_ptr_entry(tss, 0, TSS_RSP1_INDEX);
+	tss_modify_ptr_entry(tss, 0, TSS_RSP2_INDEX);
+	tss_modify_ptr_entry(tss, kern_ist1_vaddr + kern_ist1_size,
 	    TSS_IST1_INDEX);
-	tss_modify_ptr_entry(tss, (uint64_t)kern_ist2_vaddr + kern_ist2_size,
+	tss_modify_ptr_entry(tss, kern_ist2_vaddr + kern_ist2_size,
 	    TSS_IST2_INDEX);
-	tss_modify_ptr_entry(tss, (uint64_t)kern_ist3_vaddr + kern_ist3_size,
+	tss_modify_ptr_entry(tss, kern_ist3_vaddr + kern_ist3_size,
 	    TSS_IST3_INDEX);
-	tss_modify_ptr_entry(tss, (uint64_t)0, TSS_IST4_INDEX);
-	tss_modify_ptr_entry(tss, (uint64_t)0, TSS_IST5_INDEX);
-	tss_modify_ptr_entry(tss, (uint64_t)0, TSS_IST6_INDEX);
-	tss_modify_ptr_entry(tss, (uint64_t)0, TSS_IST7_INDEX);
-	tss_modify_iopb_entry(tss, (uint16_t)TSS_SIZE);
+	tss_modify_ptr_entry(tss, 0, TSS_IST4_INDEX);
+	tss_modify_ptr_entry(tss, 0, TSS_IST5_INDEX);
+	tss_modify_ptr_entry(tss, 0, TSS_IST6_INDEX);
+	tss_modify_ptr_entry(tss, 0, TSS_IST7_INDEX);
+	tss_modify_iopb_entry(tss, TSS_SIZE);
 	return;
 }
 
@@ -154,9 +154,9 @@ kern_init_idt(void)
 static void
 kern_set_tables(void)
 {
-	gdt_reload_table((uint64_t)gdt, (uint16_t)(GDT_SIZE - 1));
-	tss_reload_table((uint16_t)(GDT_TSS_INDEX * 8));
-	idt_reload_table((uint64_t)idt, (uint16_t)(IDT_SIZE - 1));
+	gdt_reload_table((uint64_t)gdt, GDT_SIZE - 1);
+	tss_reload_table(GDT_TSS_INDEX * 8);
+	idt_reload_table((uint64_t)idt, IDT_SIZE - 1);
 	return;
 }
 
@@ -209,7 +209,7 @@ kern_map_kernel(void *pdpt)
 {
 	if (phys_pml4 == NULL)
 		KERN_PANIC(KERN_ERROR_INVALID_PML4);
-	int pml4i = (int)((kern_vaddr >> 39) & 0x1ffULL);
+	int pml4i = (kern_vaddr >> 39) & 0x1ffULL;
 	if (ENTRY_PRESENT(phys_pml4[pml4i]))
 		KERN_PANIC(KERN_ERROR_PAGE_ALREADY_PRESENT);
 	phys_pml4[pml4i] = ((uint64_t)pdpt & 0xffffffffffffULL) | PML4E_FLAGS;

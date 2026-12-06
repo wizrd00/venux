@@ -15,7 +15,7 @@ kern_validate_arena(void)
 int
 kern_init_arena(void)
 {
-	size = (size_t)(_kernel_arena_end - _kernel_arena_start);
+	size = _kernel_arena_end - _kernel_arena_start;
 	offset = 0;
 	return kern_validate_arena();
 }
@@ -25,7 +25,7 @@ kern_get_arena_pages(size_t count)
 {
 	if (offset + (PAGE_SIZE * count) > size)
 		return NULL;
-	void *addr = (void *)(arena + offset);
+	void *addr = arena + offset;
 	offset += PAGE_SIZE * count;
 	return addr;
 }

@@ -45,7 +45,6 @@ enum {
 
 #define KERN_CRITICAL_ERROR(_ret, ...)\
 	do {\
-		/* TODO */\
 		kern_panic(_ret, __LINE__);\
 	} while (0)
 

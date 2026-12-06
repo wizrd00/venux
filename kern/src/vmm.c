@@ -8,7 +8,7 @@ vmm_map_into_pt(uint64_t paddr_s, uint64_t vaddr_s, uint64_t vaddr_e,
 	if (pt == NULL)
 		return ret = KERN_ERROR_INVALID_PT;
 	while (vaddr_s < vaddr_e) {
-		int pti = (int)GET_PTI(vaddr_s);
+		int pti = GET_PTI(vaddr_s);
 		if (ENTRY_PRESENT(pt[pti]))
 			return ret = KERN_ERROR_PAGE_ALREADY_PRESENT;
 		pt[pti] = (paddr_s & 0xffffffffffffULL) | PTE_FLAGS;
@@ -26,7 +26,7 @@ vmm_map_into_pd(uint64_t paddr_s, uint64_t vaddr_s, uint64_t vaddr_e,
 	if (pd == NULL)
 		return ret = KERN_ERROR_INVALID_PD;
 	while (vaddr_s < vaddr_e) {
-		int pdi = (int)GET_PDI(vaddr_s);
+		int pdi = GET_PDI(vaddr_s);
 		uint64_t bound_e = ((vaddr_s | 0x1fffffULL) + 1 > vaddr_e) ?
 		    vaddr_e : (vaddr_s | 0x1fffffULL) + 1;
 		if (HUGE_PAGE_ALIGNED(paddr_s) && HUGE_PAGE_ALIGNED(vaddr_s) &&
@@ -59,7 +59,7 @@ vmm_map_into_pdpt(uint64_t paddr_s, uint64_t vaddr_s, uint64_t vaddr_e,
 	if (pdpt == NULL)
 		return ret = KERN_ERROR_INVALID_PDPT;
 	while (vaddr_s < vaddr_e) {
-		int pdpti = (int)GET_PDPTI(vaddr_s);
+		int pdpti = GET_PDPTI(vaddr_s);
 		uint64_t bound_e = ((vaddr_s | 0x3fffffffULL) + 1 > vaddr_e) ?
 		    vaddr_e : (vaddr_s | 0x3fffffff) + 1;
 		if (!ENTRY_PRESENT(pdpt[pdpti])) {
@@ -86,7 +86,7 @@ vmm_map_into_pml4(uint64_t paddr_s, uint64_t vaddr_s, uint64_t vaddr_e,
 	if (pml4 == NULL)
 		return ret = KERN_ERROR_INVALID_PML4;
 	while (vaddr_s < vaddr_e) {
-		int pml4i = (int)GET_PML4I(vaddr_s);
+		int pml4i = GET_PML4I(vaddr_s);
 		uint64_t bound_e = ((vaddr_s | 0x7fffffffffULL) + 1 > vaddr_e) ?
 		    vaddr_e : (vaddr_s | 0x7fffffffffULL) + 1;
 		if (!ENTRY_PRESENT(pml4[pml4i])) {
@@ -137,11 +137,11 @@ vmm_set_page_permission(uint64_t vaddr, uint64_t *psize, uint8_t perm,
 	if (!ENTRY_PRESENT(pml4[pml4i]))
 		return KERN_ERROR_PML4E_NOT_PRESENT;
 	uint64_t *pdpt = extract_addr(pml4[pml4i]);
-	int pdpti = (int)GET_PDPTI(vaddr);
+	int pdpti = GET_PDPTI(vaddr);
 	if (!ENTRY_PRESENT(pdpt[pdpti]))
 		return KERN_ERROR_PDPTE_NOT_PRESENT;
 	uint64_t *pd = extract_addr(pdpt[pdpti]);
-	int pdi = (int)GET_PDI(vaddr);
+	int pdi = GET_PDI(vaddr);
 	if (!ENTRY_PRESENT(pd[pdi]))
 		return KERN_ERROR_PDE_NOT_PRESENT;
 	if (PDE_HUGE_PAGE(pd[pdi])) {
@@ -150,7 +150,7 @@ vmm_set_page_permission(uint64_t vaddr, uint64_t *psize, uint8_t perm,
 		return 0;
 	}
 	uint64_t *pt = extract_addr(pd[pdi]);
-	int pti = (int)GET_PTI(vaddr);
+	int pti = GET_PTI(vaddr);
 	if (!ENTRY_PRESENT(pt[pti]))
 		return KERN_ERROR_PAGE_NOT_PRESENT;
 	vmm_set_entry_permission(pt + pti, perm);
