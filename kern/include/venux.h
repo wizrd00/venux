@@ -9,23 +9,6 @@
 #include "intr.h"
 #include "vmm.h"
 
-#define KERNEL_GDT_CODE_ACCESS 0x9bU
-#define KERNEL_GDT_CODE_FLAGS 0x0aU
-#define KERNEL_GDT_CODE_LIMIT 0xfffffU
-#define KERNEL_GDT_DATA_ACCESS 0x93U
-#define KERNEL_GDT_DATA_FLAGS 0x08U
-#define KERNEL_GDT_DATA_LIMIT 0xfffffU
-
-#define USER_GDT_CODE_ACCESS 0xfbU
-#define USER_GDT_CODE_FLAGS 0x0aU
-#define USER_GDT_CODE_LIMIT 0xfffffU
-#define USER_GDT_DATA_ACCESS 0xf3U
-#define USER_GDT_DATA_FLAGS 0x08U
-#define USER_GDT_DATA_LIMIT 0xfffffU
-
-#define TSS_GDT_ACCESS 0x89U
-#define TSS_GDT_FLAGS 0x0U
-
 #define EXTRACT_ADDR(_entry) (_entry & 0x000ffffffffff000ULL)
 
 #define ALLOC_PML4(_pml4, _ret)\

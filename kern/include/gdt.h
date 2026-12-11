@@ -13,6 +13,23 @@
 #define GDT_USER_CODE_INDEX 4
 #define GDT_TSS_INDEX 5
 
+#define KERNEL_GDT_CODE_ACCESS 0x9bU
+#define KERNEL_GDT_CODE_FLAGS 0x0aU
+#define KERNEL_GDT_CODE_LIMIT 0xfffffU
+#define KERNEL_GDT_DATA_ACCESS 0x93U
+#define KERNEL_GDT_DATA_FLAGS 0x08U
+#define KERNEL_GDT_DATA_LIMIT 0xfffffU
+
+#define USER_GDT_CODE_ACCESS 0xfbU
+#define USER_GDT_CODE_FLAGS 0x0aU
+#define USER_GDT_CODE_LIMIT 0xfffffU
+#define USER_GDT_DATA_ACCESS 0xf3U
+#define USER_GDT_DATA_FLAGS 0x08U
+#define USER_GDT_DATA_LIMIT 0xfffffU
+
+#define TSS_GDT_ACCESS 0x89U
+#define TSS_GDT_FLAGS 0x0U
+
 struct gdt_entry_conf {
 	uint64_t base;
 	uint32_t limit;
