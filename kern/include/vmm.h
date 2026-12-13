@@ -60,10 +60,10 @@ void vmm_set_efer_nxe(void);
 
 void vmm_reload_tlb(void);
 
-int vmm_map_region(uint64_t, uint64_t, uint64_t, uint64_t *,
+int vmm_map_region(uint64_t, uint64_t, uint64_t, uint64_t *, bool,
     uint64_t * (*)(uint64_t));
 
-int vmm_set_permission(uint64_t, uint64_t, uint8_t, uint64_t *,
+int vmm_set_permission(uint64_t, uint64_t, uint8_t, uint64_t *, bool,
     uint64_t * (*)(uint64_t));
 
 #endif
