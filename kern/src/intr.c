@@ -3,6 +3,7 @@
 void
 intr_isr_glob(const struct intr_frame *frame)
 {
+	kern_panic(123, 123);
 	return;
 }
 

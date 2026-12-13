@@ -16,4 +16,5 @@ int mm_add_region(const struct mem_desc *region)
 		return KERN_ERROR_NOT_AVAIL_REGION;
 	if (region->page_count <= 1)
 		return KERN_ERROR_TOO_SMALL_REGION;
+	return 0;
 }

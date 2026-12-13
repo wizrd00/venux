@@ -27,10 +27,11 @@ vmm_map_into_pd(uint64_t paddr_s, uint64_t vaddr_s, uint64_t vaddr_e,
 		return ret = KERN_ERROR_INVALID_PD;
 	while (vaddr_s < vaddr_e) {
 		int pdi = GET_PDI(vaddr_s);
-		uint64_t bound_e = ((vaddr_s | 0x1fffffULL) + 1 > vaddr_e) ?
-		    vaddr_e : (vaddr_s | 0x1fffffULL) + 1;
+		uint64_t bound_sz = 0x200000ULL - (vaddr_s & 0x1fffffULL);
+		uint64_t chunk = (bound_sz < vaddr_e - vaddr_s) ?
+		    bound_sz : vaddr_e - vaddr_s;
 		if (HUGE_PAGE_ALIGNED(paddr_s) && HUGE_PAGE_ALIGNED(vaddr_s) &&
-		    HUGE_PAGE_ALIGNED(bound_e)) {
+		    HUGE_PAGE_ALIGNED(vaddr_s + chunk)) {
 			if (ENTRY_PRESENT(pd[pdi]))
 				return ret = KERN_ERROR_PAGE_ALREADY_PRESENT;
 			pd[pdi] = (paddr_s & 0xffffffffffffULL) | PDPSE_FLAGS;
@@ -41,12 +42,13 @@ vmm_map_into_pd(uint64_t paddr_s, uint64_t vaddr_s, uint64_t vaddr_e,
 					return ret;
 			}
 			uint64_t *pt = extract_addr(pd[pdi]);
-			ret = vmm_map_into_pt(paddr_s, vaddr_s, bound_e, pt);
+			ret = vmm_map_into_pt(paddr_s, vaddr_s, vaddr_s + chunk,
+			    pt);
 			if (RET_ERROR(ret))
 				return ret;
 		}
-		paddr_s += bound_e - vaddr_s;
-		vaddr_s += bound_e - vaddr_s;
+		paddr_s += chunk;
+		vaddr_s += chunk;
 	}
 	return ret;
 }
@@ -60,20 +62,21 @@ vmm_map_into_pdpt(uint64_t paddr_s, uint64_t vaddr_s, uint64_t vaddr_e,
 		return ret = KERN_ERROR_INVALID_PDPT;
 	while (vaddr_s < vaddr_e) {
 		int pdpti = GET_PDPTI(vaddr_s);
-		uint64_t bound_e = ((vaddr_s | 0x3fffffffULL) + 1 > vaddr_e) ?
-		    vaddr_e : (vaddr_s | 0x3fffffff) + 1;
+		uint64_t bound_sz = 0x40000000ULL - (vaddr_s & 0x3fffffffULL);
+		uint64_t chunk = (bound_sz < vaddr_e - vaddr_s) ?
+		    bound_sz : vaddr_e - vaddr_s;
 		if (!ENTRY_PRESENT(pdpt[pdpti])) {
 			ALLOC_PD(pdpt[pdpti], ret, PDPTE_FLAGS);
 			if (RET_ERROR(ret))
 				return ret;
 		}
 		uint64_t *pd = extract_addr(pdpt[pdpti]);
-		ret = vmm_map_into_pd(paddr_s, vaddr_s, bound_e, pd,
+		ret = vmm_map_into_pd(paddr_s, vaddr_s, vaddr_s + bound_sz, pd,
 		    extract_addr);
 		if (RET_ERROR(ret))
 			return ret;
-		paddr_s += bound_e - vaddr_s;
-		vaddr_s += bound_e - vaddr_s;
+		paddr_s += chunk;
+		vaddr_s += chunk;
 	}
 	return ret;
 }
@@ -87,20 +90,22 @@ vmm_map_into_pml4(uint64_t paddr_s, uint64_t vaddr_s, uint64_t vaddr_e,
 		return ret = KERN_ERROR_INVALID_PML4;
 	while (vaddr_s < vaddr_e) {
 		int pml4i = GET_PML4I(vaddr_s);
-		uint64_t bound_e = ((vaddr_s | 0x7fffffffffULL) + 1 > vaddr_e) ?
-		    vaddr_e : (vaddr_s | 0x7fffffffffULL) + 1;
+		uint64_t bound_sz = 0x8000000000ULL -
+		    (vaddr_s & 0x7fffffffffULL);
+		uint64_t chunk = (bound_sz < vaddr_e - vaddr_s) ?
+		    bound_sz : vaddr_e - vaddr_s;
 		if (!ENTRY_PRESENT(pml4[pml4i])) {
 			ALLOC_PDPT(pml4[pml4i], ret, PML4E_FLAGS);
 			if (RET_ERROR(ret))
 				return ret;
 		}
 		uint64_t *pdpt = extract_addr(pml4[pml4i]);
-		ret = vmm_map_into_pdpt(paddr_s, vaddr_s, bound_e, pdpt,
+		ret = vmm_map_into_pdpt(paddr_s, vaddr_s, vaddr_s + chunk, pdpt,
 		    extract_addr);
 		if (RET_ERROR(ret))
 			return ret;
-		paddr_s += bound_e - vaddr_s;
-		vaddr_s += bound_e - vaddr_s;
+		paddr_s += chunk;
+		vaddr_s += chunk;
 	}
 	return ret;
 }

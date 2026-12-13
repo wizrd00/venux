@@ -2,6 +2,7 @@
 #define _KERN_INTR_H
 
 #include "kern_types.h"
+#include "kern_panic.h"
 
 #define INTR_DE 0
 #define INTR_DB 1
