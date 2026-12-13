@@ -172,6 +172,11 @@ int
 vmm_map_region(uint64_t paddr_s, uint64_t vaddr_s, uint64_t vaddr_e,
     uint64_t *pml4, bool huge_page, uint64_t * (*extract_addr)(uint64_t))
 {
+	if ((!PAGE_ALIGNED(paddr_s)) || (!PAGE_ALIGNED(vaddr_s)) ||
+	    (!PAGE_ALIGNED(vaddr_e)))
+		return KERN_ERROR_ADDR_NOT_PAGE_ALIGNED;
+	if (vaddr_s >= vaddr_e)
+		return KERN_ERROR_INVALID_REGION;
 	return vmm_map_into_pml4(paddr_s, vaddr_s, vaddr_e, pml4, huge_page,
 	    extract_addr);
 }
@@ -185,7 +190,7 @@ vmm_set_permission(uint64_t vaddr_s, uint64_t vaddr_e, uint8_t perm,
 		return ret = KERN_ERROR_INVALID_PML4;
 	if ((!PAGE_ALIGNED(vaddr_s)) || (!PAGE_ALIGNED(vaddr_e)))
 		return ret = KERN_ERROR_ADDR_NOT_PAGE_ALIGNED;
-	if (vaddr_s == vaddr_e)
+	if (vaddr_s >= vaddr_e)
 		return ret = KERN_ERROR_INVALID_REGION;
 	if (!VALID_PERMISSION(perm))
 		return ret = KERN_ERROR_INVALID_PERMISSION;
@@ -194,9 +199,7 @@ vmm_set_permission(uint64_t vaddr_s, uint64_t vaddr_e, uint8_t perm,
 		ret = vmm_set_page_permission(vaddr_s, vaddr_e, &psize, perm,
 		    pml4, extract_addr);
 		if (RET_ERROR(ret))
-			return ret;
-		if (vaddr_s + psize > vaddr_e)
-			return ret = KERN_ERROR_TOO_SMALL_REGION;
+			break;
 		vaddr_s += psize;
 	}
 	vmm_reload_tlb();
