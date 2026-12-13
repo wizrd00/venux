@@ -7,3 +7,7 @@ when caller is sure that the pml4 doesn't have any huge pages?
 when it passed the huge_page = false in vmm_map_region() 
 if it hasn't, so huge pages have been created automatically in vmm_map_into_pd()
 and huge_page arg in vmm_set_permission() must be true.
+
+also it worth to mention that if the pml4 doesn't have any huge pages, passing
+huge_page = true in vmm_set_permission() does not affect on anything because the
+vmm_set_permission() also check the PS bit and makes sure the PD entry isn't PT.
