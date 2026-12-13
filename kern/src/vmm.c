@@ -138,8 +138,7 @@ vmm_set_entry_permission(uint64_t *entry, uint8_t perm)
 
 static int
 vmm_set_page_permission(uint64_t vaddr_s, uint64_t vaddr_e, uint64_t *psize,
-    uint8_t perm, uint64_t *pml4, bool huge_page,
-    uint64_t * (*extract_addr)(uint64_t))
+    uint8_t perm, uint64_t *pml4, uint64_t * (*extract_addr)(uint64_t))
 {
 	int pml4i = (int)GET_PML4I(vaddr_s);
 	if (!ENTRY_PRESENT(pml4[pml4i]))
@@ -153,7 +152,7 @@ vmm_set_page_permission(uint64_t vaddr_s, uint64_t vaddr_e, uint64_t *psize,
 	if (!ENTRY_PRESENT(pd[pdi]))
 		return KERN_ERROR_PDE_NOT_PRESENT;
 	if (PDE_HUGE_PAGE(pd[pdi])) {
-		if (huge_page && HUGE_PAGE_ALIGNED(vaddr_s) &&
+		if (!HUGE_PAGE_ALIGNED(vaddr_s) ||
 		    (vaddr_e - vaddr_s < HUGE_PAGE_SIZE))
 			return KERN_ERROR_PDE_IS_HUGE_PAGE;
 		vmm_set_entry_permission(pd + pdi, perm);
@@ -179,7 +178,7 @@ vmm_map_region(uint64_t paddr_s, uint64_t vaddr_s, uint64_t vaddr_e,
 
 int
 vmm_set_permission(uint64_t vaddr_s, uint64_t vaddr_e, uint8_t perm,
-    uint64_t *pml4, bool huge_page, uint64_t * (*extract_addr)(uint64_t))
+    uint64_t *pml4, uint64_t * (*extract_addr)(uint64_t))
 {
 	int ret = 0;
 	if (pml4 == NULL)
@@ -193,7 +192,7 @@ vmm_set_permission(uint64_t vaddr_s, uint64_t vaddr_e, uint8_t perm,
 	while (vaddr_s < vaddr_e) {
 		uint64_t psize;
 		ret = vmm_set_page_permission(vaddr_s, vaddr_e, &psize, perm,
-		    pml4, huge_page, extract_addr);
+		    pml4, extract_addr);
 		if (RET_ERROR(ret))
 			return ret;
 		if (vaddr_s + psize > vaddr_e)

@@ -287,47 +287,47 @@ kern_secure_sections(void)
 	int ret = 0;
 	vmm_set_efer_nxe();
 	ret = vmm_set_permission(kern_text_vaddr,
-	    kern_text_vaddr + kern_text_size, 0x1, phys_pml4, true,
+	    kern_text_vaddr + kern_text_size, 0x1, phys_pml4,
 	    extract_physmem_vaddr);
 	if (RET_ERROR(ret))
 		KERN_PANIC(ret);
 	ret = vmm_set_permission(kern_rodata_vaddr,
-	    kern_rodata_vaddr + kern_rodata_size, 0x0, phys_pml4, true,
+	    kern_rodata_vaddr + kern_rodata_size, 0x0, phys_pml4,
 	    extract_physmem_vaddr);
 	if (RET_ERROR(ret))
 		KERN_PANIC(ret);
 	ret = vmm_set_permission(kern_data_vaddr,
-	    kern_data_vaddr + kern_data_size, 0x2, phys_pml4, true,
+	    kern_data_vaddr + kern_data_size, 0x2, phys_pml4,
 	    extract_physmem_vaddr);
 	if (RET_ERROR(ret))
 		KERN_PANIC(ret);
 	ret = vmm_set_permission(kern_bss_vaddr,
-	    kern_bss_vaddr + kern_bss_size, 0x2, phys_pml4, true,
+	    kern_bss_vaddr + kern_bss_size, 0x2, phys_pml4,
 	    extract_physmem_vaddr);
 	if (RET_ERROR(ret))
 		KERN_PANIC(ret);
 	ret = vmm_set_permission(kern_arena_vaddr,
-	    kern_arena_vaddr + kern_arena_size, 0x2, phys_pml4, true,
+	    kern_arena_vaddr + kern_arena_size, 0x2, phys_pml4,
 	    extract_physmem_vaddr);
 	if (RET_ERROR(ret))
 		KERN_PANIC(ret);
 	ret = vmm_set_permission(kern_ist1_vaddr,
-	    kern_ist1_vaddr + kern_ist1_size, 0x2, phys_pml4, true,
+	    kern_ist1_vaddr + kern_ist1_size, 0x2, phys_pml4,
 	    extract_physmem_vaddr);
 	if (RET_ERROR(ret))
 		KERN_PANIC(ret);
 	ret = vmm_set_permission(kern_ist2_vaddr,
-	    kern_ist2_vaddr + kern_ist2_size, 0x2, phys_pml4, true,
+	    kern_ist2_vaddr + kern_ist2_size, 0x2, phys_pml4,
 	    extract_physmem_vaddr);
 	if (RET_ERROR(ret))
 		KERN_PANIC(ret);
 	ret = vmm_set_permission(kern_ist3_vaddr,
-	    kern_ist3_vaddr + kern_ist3_size, 0x2, phys_pml4, true,
+	    kern_ist3_vaddr + kern_ist3_size, 0x2, phys_pml4,
 	    extract_physmem_vaddr);
 	if (RET_ERROR(ret))
 		KERN_PANIC(ret);
 	ret = vmm_set_permission(kern_stack_vaddr,
-	    kern_stack_vaddr + kern_stack_size, 0x2, phys_pml4, true,
+	    kern_stack_vaddr + kern_stack_size, 0x2, phys_pml4,
 	    extract_physmem_vaddr);
 	if (RET_ERROR(ret))
 		KERN_PANIC(ret);
@@ -339,7 +339,7 @@ kern_disable_execperm(const struct mem_desc *desc, uint8_t perm)
 {
 	uint64_t vaddr_s = CONVERT_PHYSMEM_P2V(desc->phys_start);
 	uint64_t vaddr_e = vaddr_s + desc->page_count * PAGE_SIZE;
-	return vmm_set_permission(vaddr_s, vaddr_e, perm, phys_pml4, true,
+	return vmm_set_permission(vaddr_s, vaddr_e, perm, phys_pml4,
 	    extract_physmem_vaddr);
 }
 
